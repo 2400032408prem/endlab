@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course List Application</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+        }
+        #courseList {
+            width: 250px;
+            padding: 0;
+        }
+        #courseList li {
+            list-style: none;
+            padding: 10px;
+            margin: 5px 0;
+            background: #d0e6ff;
+            border-radius: 5px;
+            cursor: move;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Simple Course List (Drag and Drop)</h2>
+
+<ul id="courseList">
+    <li draggable="true">Data Structures</li>
+    <li draggable="true">Operating Systems</li>
+    <li draggable="true">Database Management</li>
+    <li draggable="true">Computer Networks</li>
+    <li draggable="true">Web Technologies</li>
+</ul>
+
+<h3>Updated Order:</h3>
+<p id="output"></p>
+
+<script>
+    const list = document.getElementById("courseList");
+    const output = document.getElementById("output");
+
+    let draggedItem = null;
+
+    list.addEventListener("dragstart", function (e) {
+        draggedItem = e.target;
+        setTimeout(() => e.target.style.display = "none", 0);
+    });
+
+    list.addEventListener("dragend", function (e) {
+        setTimeout(() => {
+            draggedItem.style.display = "block";
+            draggedItem = null;
+        }, 0);
+        updateOrder();
+    });
+
+    list.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        const afterElement = getDragAfterElement(list, e.clientY);
+        if (afterElement == null) {
+            list.appendChild(draggedItem);
+        } else {
+            list.insertBefore(draggedItem, afterElement);
+        }
+    });
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll("li:not([style*='display: none'])")];
+
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function updateOrder() {
+        let items = list.querySelectorAll("li");
+        let result = [];
+        items.forEach(i => result.push(i.textContent));
+        output.innerText = result.join(" → ");
+    }
+</script>
+
+</body>
+</html>
